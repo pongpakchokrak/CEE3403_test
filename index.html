@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live Dashboard · ผลประเมินสื่อการสอน McDonald's | CEE3403</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0b09;--card:#1a1411;--card2:#221a15;--line:#33271f;--ink:#f6ede2;--muted:#a99a8d;--red:#DA291C;--red2:#ff5a47;--yellow:#FFC72C;--green:#3ec97b;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 85% -80px,#DA291C40,transparent 70%),radial-gradient(700px 380px at 5% -60px,#FFC72C22,transparent 70%),var(--bg);color:var(--ink);font:400 1rem/1.5 "Sarabun",Tahoma,sans-serif;padding:0 0 env(safe-area-inset-bottom,0)}
+button{font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{width:min(1180px,calc(100% - 28px));margin:0 auto;padding-bottom:40px}
+
+/* แถบบน */
+.top{position:sticky;top:0;z-index:10;margin:0 -14px 18px;padding:12px 14px;background:#0f0b09d9;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{width:min(1180px,100%);margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:1.3rem;border-radius:12px;background:linear-gradient(135deg,var(--red),#a3180e);box-shadow:0 4px 16px #DA291C66}
+.ttl{flex:1;min-width:180px}
+.ttl h1{margin:0;font-size:1.1rem;font-weight:600;line-height:1.3}
+.ttl p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.3}
+.live{display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.85rem;color:var(--muted);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 #3ec97b99;animation:pulse 1.8s infinite}
+.live.err .dot{background:var(--red2);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #3ec97b99}70%{box-shadow:0 0 0 9px #3ec97b00}100%{box-shadow:0 0 0 0 #3ec97b00}}
+.btn{padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:.85rem;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--card2);border-color:var(--yellow)}
+
+/* การ์ด */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0}
+.card h2{margin:0 0 14px;font-size:1rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h2 small{margin-left:auto;font-weight:400;font-size:.8rem;color:var(--muted)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c12{grid-column:span 12}
+
+/* KPI */
+.kpi .lb{font-size:.85rem;color:var(--muted)}
+.kpi .v{font-size:2.4rem;font-weight:600;line-height:1.15;margin:2px 0;background:linear-gradient(90deg,var(--yellow),#ffa400);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .v small{font-size:1rem;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:400}
+.kpi .sb{font-size:.85rem;color:var(--muted);line-height:1.35}
+.kpi .sb b{color:var(--ink);font-weight:500}
+.kpi.hot{border-color:#FFC72C88}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;background:#FFC72C22;color:var(--yellow);font-size:.8rem}
+
+/* แท่งกราฟ */
+.bar{margin:0 0 12px}
+.bar .r{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:5px}
+.bar .r span:last-child{font-weight:600;color:var(--yellow);white-space:nowrap}
+.bar .r span:first-child{overflow-wrap:anywhere}
+.trk{height:10px;background:#2b2019;border-radius:10px;overflow:hidden}
+.fl{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--red),var(--yellow));transition:width .9s cubic-bezier(.2,.9,.3,1)}
+.fl.g2{background:linear-gradient(90deg,#c97a00,var(--yellow))}
+.grp{margin:4px 0 10px;font-size:.8rem;letter-spacing:.3px;color:var(--muted);text-transform:uppercase}
+.grp:not(:first-child){margin-top:16px}
+
+/* เวลา */
+.tl{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:6px}
+.tl div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.tl i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--yellow),var(--red));height:0;transition:height .8s cubic-bezier(.2,.9,.3,1)}
+.tl b{font-size:.75rem;font-weight:500;color:var(--ink)}
+.tl em{font-size:.68rem;font-style:normal;color:var(--muted);white-space:nowrap}
+
+/* ข้อเสนอแนะ */
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--muted);font-size:.9rem;cursor:pointer}
+.tabs button.on{background:var(--yellow);border-color:var(--yellow);color:#2a1d14;font-weight:500}
+.cm{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-height:420px;overflow:auto;padding-right:2px}
+.note{padding:12px 14px;background:#120d0b;border:1px solid var(--line);border-left:3px solid var(--yellow);border-radius:12px;font-size:.95rem;overflow-wrap:anywhere}
+.note.s2{border-left-color:var(--red2)}
+.note small{display:block;margin-top:6px;color:var(--muted);font-size:.8rem}
+.empty{color:var(--muted);text-align:center;padding:22px 0;font-size:.95rem}
+
+/* ตาราง */
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tools input{flex:1;min-width:160px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:#120d0b;color:var(--ink);font:inherit;font-size:.95rem}
+.tools input:focus{outline:2px solid #FFC72C88;border-color:var(--yellow)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;font-size:.8rem;color:var(--muted)}
+tr.new td{animation:flash 2.4s ease-out}
+@keyframes flash{from{background:#FFC72C33}to{background:transparent}}
+td.sc{font-weight:600;color:var(--yellow)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;padding:10px 20px;border-radius:99px;background:linear-gradient(135deg,var(--red),#a3180e);color:#fff;font-weight:500;box-shadow:0 10px 30px #000a;transition:.4s;pointer-events:none;z-index:20;white-space:nowrap}
+.toast.show{transform:translate(-50%,0);opacity:1}
+#msg{display:none;margin:0 0 14px;padding:12px 16px;border:1px solid #DA291C88;border-radius:14px;background:#DA291C22;color:#ffb4aa;font-size:.95rem}
+
+@media (max-width:900px){.c3{grid-column:span 6}.c4,.c5,.c6,.c7{grid-column:span 12}}
+@media (max-width:520px){
+  .card{padding:15px 15px}.c3{grid-column:span 6}.kpi .v{font-size:1.9rem}
+  .ttl p{display:none}.wrap{width:calc(100% - 20px)}.top{margin:0 -10px 14px;padding:10px}
+  .tl{gap:3px}.tl em{font-size:.6rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="logo">🍔</div>
+  <div class="ttl"><h1>Live Dashboard · ผลประเมินสื่อการสอน</h1><p>CEE3403 · McDonald's การบวกจำนวนนับไม่เกิน 100 (ป.2)</p></div>
+  <div class="live" id="live"><span class="dot"></span><span id="ltxt">กำลังเชื่อมต่อ...</span></div>
+  <button class="btn" id="rf" type="button">⟳ รีเฟรช</button>
+</div></div>
+
+<div class="wrap">
+  <div id="msg" role="alert"></div>
+  <div class="grid">
+    <div class="card kpi c3 hot"><div class="lb">ผู้ตอบแบบประเมินทั้งหมด</div><div class="v" id="k1">–</div><div class="sb" id="k1s">คน</div></div>
+    <div class="card kpi c3"><div class="lb">คะแนนเฉลี่ยรวม</div><div class="v"><span id="k2">–</span><small> / 5</small></div><div class="sb" id="k2s">&nbsp;</div></div>
+    <div class="card kpi c3"><div class="lb">ข้อที่คะแนนสูงสุด</div><div class="v" id="k3">–</div><div class="sb" id="k3s">&nbsp;</div></div>
+    <div class="card kpi c3"><div class="lb">ข้อที่ควรปรับปรุงมากสุด</div><div class="v" id="k4">–</div><div class="sb" id="k4s">&nbsp;</div></div>
+
+    <div class="card c7"><h2>⭐ คะแนนเฉลี่ยรายข้อ<small>เต็ม 5</small></h2><div id="qbars"></div></div>
+    <div class="card c5"><h2>📊 การกระจายของคะแนน<small id="dtot"></small></h2><div id="dist"></div></div>
+
+    <div class="card c5"><h2>👥 แยกตามฐานะผู้ประเมิน</h2><div id="roles"></div></div>
+    <div class="card c7"><h2>🕒 จำนวนผู้ตอบตามช่วงเวลา<small id="tlu"></small></h2><div class="tl" id="tl"></div></div>
+
+    <div class="card c12"><h2>💬 ความคิดเห็นจากผู้ประเมิน</h2>
+      <div class="tabs"><button type="button" id="t1" class="on">จุดเด่น</button><button type="button" id="t2">ข้อเสนอแนะ</button></div>
+      <div class="cm" id="cm"></div></div>
+
+    <div class="card c12"><h2>🧾 รายชื่อผู้ตอบล่าสุด<small id="tcnt"></small></h2>
+      <div class="tools"><input type="search" id="q" placeholder="ค้นหาชื่อ / รหัส / ฐานะ"><button class="btn" id="more" type="button">แสดงทั้งหมด</button><button class="btn" id="csv" type="button">⬇ ดาวน์โหลด CSV</button></div>
+      <div class="tw"><table><thead><tr><th>เวลา</th><th>ชื่อ - นามสกุล</th><th>รหัส</th><th>ฐานะ</th><th>เฉลี่ย</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+  </div>
+</div>
+<div class="toast" id="toast">🍟 มีผู้ตอบแบบประเมินใหม่!</div>
+
+<script>
+/* ====== ใส่ Web app URL ของ Apps Script ที่นี่ (ตัวเดียวกับแบบฟอร์ม) ====== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6RGIJYPbovpg_IZFEgRsFnZWWfqnzZ86Vxe3jyZvv8S9KM2OPJu4nmkphsW_GIOBJ/exec";
+const REFRESH_MS = 10000;
+
+const QN = ["ความถูกต้องของเนื้อหา","การเชื่อมโยงสถานการณ์","ดึงดูดความสนใจ","นำไปใช้ได้จริง","ความสวยงาม","ขนาดตัวอักษร","ความแข็งแรง / ปลอดภัย"];
+const $ = id => document.getElementById(id);
+const esc = t => String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+const f2 = n => n.toFixed(2);
+const level = v => v>=4.5?"มากที่สุด":v>=3.5?"มาก":v>=2.5?"ปานกลาง":v>=1.5?"น้อย":"น้อยที่สุด";
+const TZ = {timeZone:"Asia/Bangkok"};
+const fmt = d => d.toLocaleString("th-TH",{...TZ,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+
+let rows=[], sig="", first=true, showAll=false, tab=1, timer=null, prevCount=0, newFrom=Infinity;
+
+/* ---------- ดึงข้อมูล (เรียลไทม์แบบ polling) ---------- */
+async function load(manual){
+  try{
+    const r = await fetch(SCRIPT_URL+"?action=data&t="+Date.now());
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error||"ข้อมูลผิดพลาด");
+    rows = j.rows.map(x=>({...x,d:new Date(x.t),q:(x.q||[]).map(Number)})).filter(x=>x.q.length===7&&!x.q.some(isNaN)).sort((a,b)=>b.d-a.d);
+    $("msg").style.display="none";$("live").classList.remove("err");
+    $("ltxt").textContent="เรียลไทม์ · อัปเดต "+new Date().toLocaleTimeString("th-TH",{...TZ,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    const s = rows.length+"|"+(rows[0]?rows[0].t:"");
+    if(s!==sig){
+      if(!first&&rows.length>prevCount){newFrom=prevCount;toast()} else newFrom=Infinity;
+      sig=s;render();
+    }
+    prevCount=rows.length;first=false;
+  }catch(e){
+    $("live").classList.add("err");$("ltxt").textContent="เชื่อมต่อไม่ได้ · ลองใหม่อัตโนมัติ";
+    if(first||manual){$("msg").style.display="block";$("msg").textContent="ดึงข้อมูลไม่สำเร็จ: ตรวจสอบว่า Apps Script อัปเดตโค้ดล่าสุด (New version) และตั้งค่าเข้าถึงเป็น Anyone แล้ว";}
+  }
+}
+function schedule(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},REFRESH_MS)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+
+/* ---------- เลขวิ่ง ---------- */
+function countTo(el,to,dec,ms=700){
+  const from=parseFloat(el.dataset.v)||0;el.dataset.v=to;
+  const t0=performance.now();
+  (function step(t){const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=(from+(to-from)*e).toFixed(dec);if(p<1)requestAnimationFrame(step)})(t0);
+}
+const grow=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  document.querySelectorAll("[data-w]").forEach(e=>e.style.width=e.dataset.w+"%");
+  document.querySelectorAll("[data-h]").forEach(e=>e.style.height=e.dataset.h+"%");
+}));
+
+/* ---------- วาดหน้าจอ ---------- */
+function render(){
+  const n=rows.length;
+  const qa=QN.map((_,i)=>avg(rows.map(r=>r.q[i])));
+  const all=n?avg(qa):0;
+  const hi=n?qa.indexOf(Math.max(...qa)):-1, lo=n?qa.indexOf(Math.min(...qa)):-1;
+
+  countTo($("k1"),n,0);
+  $("k1s").innerHTML=n?"ล่าสุด <b>"+esc(fmt(rows[0].d))+"</b>":"ยังไม่มีผู้ตอบ";
+  countTo($("k2"),all,2);
+  $("k2s").innerHTML=n?'ระดับ <span class="tag">'+level(all)+'</span>':"&nbsp;";
+  if(n){
+    $("k3").textContent=f2(qa[hi]);$("k3s").innerHTML="<b>"+esc(QN[hi])+"</b>";
+    $("k4").textContent=f2(qa[lo]);$("k4s").innerHTML="<b>"+esc(QN[lo])+"</b>";
+  }else{["k3","k4"].forEach(k=>{$(k).textContent="–";$(k+"s").innerHTML="&nbsp;"})}
+
+  /* รายข้อ */
+  $("qbars").innerHTML='<div class="grp">ด้านเนื้อหาและการนำไปใช้</div>'+QN.map((t,i)=>
+    (i===4?'<div class="grp">ด้านการออกแบบและคุณภาพสื่อ</div>':'')+
+    '<div class="bar"><div class="r"><span>'+(i+1)+'. '+esc(t)+'</span><span>'+(n?f2(qa[i]):"–")+'</span></div><div class="trk"><div class="fl'+(i>=4?' g2':'')+'" data-w="'+(qa[i]/5*100)+'"></div></div></div>').join("");
+
+  /* กระจายคะแนน */
+  const cnt=[0,0,0,0,0,0];rows.forEach(r=>r.q.forEach(v=>{if(v>=1&&v<=5)cnt[v]++}));
+  const tot=cnt.reduce((a,b)=>a+b,0);
+  $("dtot").textContent=tot?tot+" คำตอบ":"";
+  $("dist").innerHTML=[5,4,3,2,1].map(v=>{const p=tot?cnt[v]/tot*100:0;
+    return '<div class="bar"><div class="r"><span>'+v+' · '+["","น้อยที่สุด","น้อย","ปานกลาง","มาก","มากที่สุด"][v]+'</span><span>'+cnt[v]+' ('+p.toFixed(0)+'%)</span></div><div class="trk"><div class="fl" data-w="'+p+'"></div></div></div>'}).join("");
+
+  /* ฐานะ */
+  const rm={};rows.forEach(r=>{(rm[r.role||"ไม่ระบุ"]=rm[r.role||"ไม่ระบุ"]||[]).push(avg(r.q))});
+  const rk=Object.keys(rm).sort((a,b)=>rm[b].length-rm[a].length);
+  $("roles").innerHTML=rk.length?rk.map(k=>{const c=rm[k].length;
+    return '<div class="bar"><div class="r"><span>'+esc(k)+'</span><span>'+c+' คน · เฉลี่ย '+f2(avg(rm[k]))+'</span></div><div class="trk"><div class="fl" data-w="'+(c/n*100)+'"></div></div></div>'}).join(""):'<div class="empty">ยังไม่มีข้อมูล</div>';
+
+  /* ช่วงเวลา */
+  const span=n?rows[0].d-rows[n-1].d:0, byDay=span>36e5*36;
+  const key=d=>{const p=new Date(d.toLocaleString("en-US",TZ));return byDay?p.getFullYear()+"-"+(p.getMonth()+1)+"-"+p.getDate():p.getFullYear()+"-"+(p.getMonth()+1)+"-"+p.getDate()+" "+p.getHours()};
+  const lab=d=>byDay?d.toLocaleDateString("th-TH",{...TZ,day:"numeric",month:"short"}):d.toLocaleTimeString("th-TH",{...TZ,hour:"2-digit",minute:"2-digit"}).slice(0,2)+":00";
+  const bk=new Map();[...rows].reverse().forEach(r=>{const k=key(r.d);if(!bk.has(k))bk.set(k,{c:0,l:lab(r.d)});bk.get(k).c++});
+  const bs=[...bk.values()].slice(-12),mx=Math.max(1,...bs.map(b=>b.c));
+  $("tlu").textContent=n?(byDay?"รายวัน":"รายชั่วโมง"):"";
+  $("tl").innerHTML=bs.length?bs.map(b=>'<div><b>'+b.c+'</b><i data-h="'+(b.c/mx*78)+'"></i><em>'+esc(b.l)+'</em></div>').join(""):'<div class="empty" style="width:100%;align-self:center">ยังไม่มีข้อมูล</div>';
+
+  drawComments();drawTable();grow();
+}
+
+/* ---------- ความคิดเห็น ---------- */
+function drawComments(){
+  const k=tab===1?"strengths":"suggestions";
+  const L=rows.filter(r=>(r[k]||"").trim());
+  $("cm").innerHTML=L.length?L.map(r=>'<div class="note'+(tab===2?' s2':'')+'">'+esc(r[k])+'<small>— '+esc(r.name||"ไม่ระบุชื่อ")+' · '+esc(r.role||"")+'</small></div>').join(""):'<div class="empty" style="grid-column:1/-1">ยังไม่มีความคิดเห็นในหัวข้อนี้</div>';
+  $("t1").classList.toggle("on",tab===1);$("t2").classList.toggle("on",tab===2);
+}
+$("t1").onclick=()=>{tab=1;drawComments()};
+$("t2").onclick=()=>{tab=2;drawComments()};
+
+/* ---------- ตาราง ---------- */
+function drawTable(){
+  const q=$("q").value.trim().toLowerCase();
+  const L=rows.map((r,i)=>({r,i})).filter(({r})=>!q||(r.name+" "+r.sid+" "+r.role).toLowerCase().includes(q));
+  const V=showAll||q?L:L.slice(0,10);
+  $("tcnt").textContent=L.length+" รายการ";
+  $("more").style.display=(!q&&L.length>10)?"":"none";
+  $("more").textContent=showAll?"แสดงเฉพาะล่าสุด":"แสดงทั้งหมด";
+  $("tb").innerHTML=V.length?V.map(({r,i})=>'<tr'+(i<(rows.length-newFrom)?' class="new"':'')+'><td>'+esc(fmt(r.d))+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.sid)+'</td><td>'+esc(r.role)+'</td><td class="sc">'+f2(avg(r.q))+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">ไม่พบข้อมูล</td></tr>';
+}
+$("q").oninput=drawTable;
+$("more").onclick=()=>{showAll=!showAll;drawTable()};
+
+/* ---------- CSV ---------- */
+$("csv").onclick=()=>{
+  const c=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const h=["เวลา","ชื่อ-นามสกุล","รหัส","ฐานะ",...QN.map((t,i)=>"Q"+(i+1)+" "+t),"เฉลี่ย","จุดเด่น","ข้อเสนอแนะ"];
+  const body=[...rows].reverse().map(r=>[fmt(r.d),r.name,r.sid,r.role,...r.q,f2(avg(r.q)),r.strengths,r.suggestions].map(c).join(","));
+  const blob=new Blob(["\ufeff"+[h.map(c).join(","),...body].join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ผลประเมิน.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
+function toast(){const t=$("toast");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+$("rf").onclick=()=>load(true);
+
+load();schedule();
+</script>
+</body>
+</html>
