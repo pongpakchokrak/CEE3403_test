@@ -114,6 +114,7 @@ td.sc{font-weight:600;color:var(--accent)}
 <div class="wrap">
   <div id="msg" role="alert"></div>
   <div class="grid">
+    <div class="card c12"><h2>🆕 ผู้ตอบแบบประเมินล่าสุด 3 คน</h2><div id="latest3" style="display:flex;flex-wrap:wrap;gap:10px"></div></div>
     <div class="card kpi c3 hot"><div class="lb">ผู้ตอบแบบประเมินทั้งหมด</div><div class="v" id="k1">–</div><div class="sb" id="k1s">คน</div></div>
     <div class="card kpi c3"><div class="lb">คะแนนเฉลี่ยรวม</div><div class="v"><span id="k2">–</span><small> / 5</small></div><div class="sb" id="k2s">&nbsp;</div></div>
     <div class="card kpi c3"><div class="lb">ข้อที่คะแนนสูงสุด</div><div class="v" id="k3">–</div><div class="sb" id="k3s">&nbsp;</div></div>
@@ -229,7 +230,12 @@ function render(){
   $("tlu").textContent=n?(byDay?"รายวัน":"รายชั่วโมง"):"";
   $("tl").innerHTML=bs.length?bs.map(b=>'<div><b>'+b.c+'</b><i data-h="'+(b.c/mx*78)+'"></i><em>'+esc(b.l)+'</em></div>').join(""):'<div class="empty" style="width:100%;align-self:center">ยังไม่มีข้อมูล</div>';
 
-  drawComments();drawTable();grow();
+  drawComments();drawTable();drawLatest();grow();
+}
+
+  function drawLatest(){
+  const V=rows.slice(0,3);
+  $("latest3").innerHTML=V.length?V.map(r=>'<div class="note" style="padding:10px 18px">'+esc(r.name||"ไม่ระบุชื่อ")+'</div>').join(""):'<div class="empty" style="width:100%">ยังไม่มีผู้ตอบ</div>';
 }
 
 /* ---------- ความคิดเห็น ---------- */
